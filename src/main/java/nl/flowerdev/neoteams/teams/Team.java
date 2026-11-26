@@ -1,4 +1,4 @@
-package nl.flowerdev.decentteams.teams;
+package nl.flowerdev.neoteams.teams;
 
 public class Team {
     private final int id;

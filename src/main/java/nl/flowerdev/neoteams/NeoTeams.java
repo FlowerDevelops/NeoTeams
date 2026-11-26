@@ -1,15 +1,15 @@
-package nl.flowerdev.decentteams;
+package nl.flowerdev.neoteams;
 
-import nl.flowerdev.decentteams.handler.LangHandler;
-import nl.flowerdev.decentteams.hook.PapiHook;
-import nl.flowerdev.decentteams.storage.DatabaseStorage;
+import nl.flowerdev.neoteams.handler.LangHandler;
+import nl.flowerdev.neoteams.hook.PapiHook;
+import nl.flowerdev.neoteams.storage.DatabaseStorage;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.sql.SQLException;
 import java.util.logging.Logger;
 
-public final class DecentTeams extends JavaPlugin {
+public final class NeoTeams extends JavaPlugin {
     public LangHandler langHandler = new LangHandler(this);
     public Logger logger = getLogger();
     public DatabaseStorage databaseStorage = new DatabaseStorage(this);

@@ -1,1 +1,1 @@
-rootProject.name = "DecentTeams"
+rootProject.name = "NeoTeams"

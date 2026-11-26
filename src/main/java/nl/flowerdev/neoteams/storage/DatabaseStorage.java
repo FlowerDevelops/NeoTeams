@@ -1,20 +1,20 @@
 
-package nl.flowerdev.decentteams.storage;
+package nl.flowerdev.neoteams.storage;
 
-import nl.flowerdev.decentteams.DecentTeams;
-import nl.flowerdev.decentteams.teams.Team;
+import nl.flowerdev.neoteams.NeoTeams;
+import nl.flowerdev.neoteams.teams.Team;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.FileConfiguration;
 
 import java.sql.*;
 
 public class DatabaseStorage { // Already sorry for the heavily commented code, hehe
-    DecentTeams decentTeams;
+    NeoTeams neoTeams;
     Connection connection;
     FileConfiguration config;
 
-    public DatabaseStorage(DecentTeams decentTeams) {
-        this.decentTeams = decentTeams;
+    public DatabaseStorage(NeoTeams neoTeams) {
+        this.neoTeams = neoTeams;
     }
 
     // Load the driver
@@ -27,15 +27,15 @@ public class DatabaseStorage { // Already sorry for the heavily commented code, 
     }
 
     public void init() throws SQLException {
-        this.config = decentTeams.getConfig();
+        this.config = neoTeams.getConfig();
 
         String jdbc = config.getString("storage.mysql.jdbc");
         String user = config.getString("storage.mysql.user");
         String password = config.getString("storage.mysql.password");
 
         if (jdbc == null || user == null || password == null) {
-            decentTeams.logger.severe(decentTeams.langHandler.translate("messages.errors.storage.mysql.config_not_set"));
-            Bukkit.getPluginManager().disablePlugin(decentTeams);
+            neoTeams.logger.severe(neoTeams.langHandler.translate("messages.errors.storage.mysql.config_not_set"));
+            Bukkit.getPluginManager().disablePlugin(neoTeams);
             return;
         }
 
@@ -47,8 +47,8 @@ public class DatabaseStorage { // Already sorry for the heavily commented code, 
         try {
             setup();
         } catch (SQLException e) {
-            decentTeams.logger.severe(decentTeams.langHandler.translate("messages.errors.storage.mysql.sqlexception_setup"));
-            Bukkit.getPluginManager().disablePlugin(decentTeams);
+            neoTeams.logger.severe(neoTeams.langHandler.translate("messages.errors.storage.mysql.sqlexception_setup"));
+            Bukkit.getPluginManager().disablePlugin(neoTeams);
         }
     }
 

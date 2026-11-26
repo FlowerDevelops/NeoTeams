@@ -1,7 +1,7 @@
-name: DecentTeams
+name: NeoTeams
 version: '${version}'
 author: "FlowerDevelops" # Don't add yourself here. I'll do it when I find it appropriate
-main: nl.flowerdev.decentteams.DecentTeams
+main: nl.flowerdev.neoteams.NeoTeams
 api-version: '26.3'
 
 softdepend: ["PlaceholderAPI"]

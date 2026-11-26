@@ -1,27 +1,27 @@
-package nl.flowerdev.decentteams.hook.papi;
+package nl.flowerdev.neoteams.hook.papi;
 
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
-import nl.flowerdev.decentteams.DecentTeams;
-import nl.flowerdev.decentteams.storage.DatabaseStorage;
-import nl.flowerdev.decentteams.teams.Team;
+import nl.flowerdev.neoteams.NeoTeams;
+import nl.flowerdev.neoteams.storage.DatabaseStorage;
+import nl.flowerdev.neoteams.teams.Team;
 import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
 import java.sql.SQLException;
 
-public class DecentTeamsExpansion extends PlaceholderExpansion {
+public class NeoTeamsExpansion extends PlaceholderExpansion {
     DatabaseStorage databaseStorage;
-    DecentTeams decentTeams;
+    NeoTeams neoTeams;
 
-    public DecentTeamsExpansion(DecentTeams decentTeams) {
-        this.decentTeams = decentTeams;
-        databaseStorage = decentTeams.databaseStorage;
+    public NeoTeamsExpansion(NeoTeams neoTeams) {
+        this.neoTeams = neoTeams;
+        databaseStorage = neoTeams.databaseStorage;
     }
 
     @Override
     public @NotNull String getIdentifier() {
-        return "decentteams";
+        return "neoteams";
     }
 
     @Override
@@ -43,7 +43,7 @@ public class DecentTeamsExpansion extends PlaceholderExpansion {
                 try {
                     playerTeam = databaseStorage.getPlayerTeam(player.getUniqueId().toString());
                 } catch (SQLException e) {
-                    decentTeams.logger.warning(decentTeams.langHandler.translate("messages.errors.storage.mysql.sqlexception_general"));
+                    neoTeams.logger.warning(neoTeams.langHandler.translate("messages.errors.storage.mysql.sqlexception_general"));
                     return "Error";
                 }
 

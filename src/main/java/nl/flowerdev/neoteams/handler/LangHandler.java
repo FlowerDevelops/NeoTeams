@@ -1,30 +1,30 @@
-package nl.flowerdev.decentteams.handler;
+package nl.flowerdev.neoteams.handler;
 
-import nl.flowerdev.decentteams.DecentTeams;
+import nl.flowerdev.neoteams.NeoTeams;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
 
 public class LangHandler {
-    private final DecentTeams decentTeams;
+    private final NeoTeams neoTeams;
     File languageFile;
     YamlConfiguration languageConfiguration;
 
-    public LangHandler(DecentTeams decentTeams) {
-        this.decentTeams = decentTeams;
+    public LangHandler(NeoTeams neoTeams) {
+        this.neoTeams = neoTeams;
     }
 
     public void init() {
         // TODO: make it recursively save language files, for now it's fine
-        decentTeams.saveResource("lang/en_us.yml", false);
+        neoTeams.saveResource("lang/en_us.yml", false);
 
-        String language = decentTeams.getConfig().getString("lang");
-        File languageFile = new File(decentTeams.getDataFolder(), "lang/" + language + ".yml");
+        String language = neoTeams.getConfig().getString("lang");
+        File languageFile = new File(neoTeams.getDataFolder(), "lang/" + language + ".yml");
 
         if (!languageFile.exists()) {
-            decentTeams.logger.severe("[Critical Error] DecentTeams could not find the language file referred to in config.yml.");
-            Bukkit.getPluginManager().disablePlugin(decentTeams);
+            neoTeams.logger.severe("[Critical Error] DecentTeams could not find the language file referred to in config.yml.");
+            Bukkit.getPluginManager().disablePlugin(neoTeams);
             return;
         }
 

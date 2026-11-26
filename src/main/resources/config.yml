@@ -1,10 +1,10 @@
-# DecentTeams configuration file,
-# Plugin Author: FlowerDevelops + contributors (https://github.com/FlowerDevelops/DecentTeams/contributors)
+# NeoTeams configuration file,
+# Plugin Author: FlowerDevelops + contributors (https://github.com/FlowerDevelops/NeoTeams/contributors)
 
 lang: en_us
 
 storage:
   mysql:
     jdbc: "" # e.i. jdbc:mysql://localhost:3306/mydb
-    user: "" # e.i. decentteams
+    user: "" # e.i. neoteams
     password: "" # No example, make sure the password doesn't have a "
