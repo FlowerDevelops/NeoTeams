@@ -6,3 +6,6 @@ messages:
         config_not_set: "[Critical Error] The JDBC, user or database value have not been set in the config."
         sqlexception_setup: "[Critical Error] SQLException was thrown during the setup of the database."
         sqlexception_general: "[Error] SQLException was thrown during use of the plugin."
+
+      general:
+        no_team_found: "No team"

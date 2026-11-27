@@ -6,7 +6,6 @@ import nl.flowerdev.neoteams.storage.DatabaseStorage;
 import nl.flowerdev.neoteams.teams.Team;
 import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.NotNull;
-import org.jspecify.annotations.NonNull;
 
 import java.sql.SQLException;
 
@@ -35,20 +34,23 @@ public class NeoTeamsExpansion extends PlaceholderExpansion {
     }
 
     @Override
-    public String onRequest(OfflinePlayer player, @NonNull String params) {
-        switch (params) { // %decentteams_PARAMS%
-            case "team":
-                Team playerTeam;
+    public String onRequest(OfflinePlayer player, @NotNull String params) { // %neoteams_PARAMS%
+        if (player == null) {
+            return ""; // PAPI can call this without a player
+        }
 
+        switch (params) {
+            case "team":
                 try {
-                    playerTeam = databaseStorage.getPlayerTeam(player.getUniqueId().toString()).orElse(null);                } catch (SQLException e) {
+                    return databaseStorage.getPlayerTeam(player.getUniqueId().toString())
+                            .map(Team::getName)
+                            .orElse(neoTeams.langHandler.translate("messages.errors.storage.general.no_team_found"));
+                } catch (SQLException e) {
                     neoTeams.logger.warning(neoTeams.langHandler.translate("messages.errors.storage.mysql.sqlexception_general"));
                     return "Error";
                 }
-
-                return playerTeam.getName();
         }
 
-        return null;
+        return null; // unknown placeholder
     }
 }
