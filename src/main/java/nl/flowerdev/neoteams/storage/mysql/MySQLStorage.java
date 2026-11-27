@@ -1,6 +1,7 @@
-package nl.flowerdev.neoteams.storage;
+package nl.flowerdev.neoteams.storage.mysql;
 
 import nl.flowerdev.neoteams.NeoTeams;
+import nl.flowerdev.neoteams.storage.Storage;
 import nl.flowerdev.neoteams.teams.Invite;
 import nl.flowerdev.neoteams.teams.PlayerData;
 import nl.flowerdev.neoteams.teams.Role;
@@ -17,7 +18,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 
-public class DatabaseStorage { // Already sorry for the heavily commented code, hehe
+public class MySQLStorage implements Storage { // Already sorry for the heavily commented code, hehe
     NeoTeams neoTeams;
     Connection connection;
     FileConfiguration config;
@@ -31,7 +32,7 @@ public class DatabaseStorage { // Already sorry for the heavily commented code, 
     private static final Set<String> OFFICER_PERMISSIONS = Set.of("invite", "kick");
     private static final Set<String> MEMBER_PERMISSIONS = Set.of();
 
-    public DatabaseStorage(NeoTeams neoTeams) {
+    public MySQLStorage(NeoTeams neoTeams) {
         this.neoTeams = neoTeams;
     }
 
@@ -44,6 +45,7 @@ public class DatabaseStorage { // Already sorry for the heavily commented code, 
         }
     }
 
+    @Override
     public void init() throws SQLException {
         this.config = neoTeams.getConfig();
 
@@ -190,6 +192,7 @@ public class DatabaseStorage { // Already sorry for the heavily commented code, 
     // ------------------------------------------------------------------
 
     // Call on join: inserts the player, or refreshes name and last_seen if they already exist
+    @Override
     public void upsertPlayer(String uuid, String name) throws SQLException {
         long now = System.currentTimeMillis();
         update("""
@@ -199,6 +202,7 @@ public class DatabaseStorage { // Already sorry for the heavily commented code, 
         """, uuid, name, now, now, name, now);
     }
 
+    @Override
     public Optional<PlayerData> getPlayer(String uuid) throws SQLException {
         String sql = """
         SELECT uuid, last_name, first_seen, last_seen, kills, deaths,
@@ -231,6 +235,7 @@ public class DatabaseStorage { // Already sorry for the heavily commented code, 
     }
 
     // For commands like /team invite <offline player>
+    @Override
     public Optional<String> getUuidByName(String name) throws SQLException {
         String sql = "SELECT uuid FROM players WHERE last_name = ? ORDER BY last_seen DESC LIMIT 1";
 
@@ -243,28 +248,34 @@ public class DatabaseStorage { // Already sorry for the heavily commented code, 
         }
     }
 
+    @Override
     public void updateLastSeen(String uuid, long time) throws SQLException {
         update("UPDATE players SET last_seen = ? WHERE uuid = ?", time, uuid);
     }
 
+    @Override
     public void addKill(String uuid) throws SQLException {
         update("UPDATE players SET kills = kills + 1 WHERE uuid = ?", uuid);
     }
 
+    @Override
     public void addDeath(String uuid) throws SQLException {
         update("UPDATE players SET deaths = deaths + 1 WHERE uuid = ?", uuid);
     }
 
+    @Override
     public void setTeamChat(String uuid, boolean enabled) throws SQLException {
         update("UPDATE players SET team_chat = ? WHERE uuid = ?", enabled, uuid);
     }
 
     // Cooldown, set when a player leaves a team
+    @Override
     public void setLeftTeamAt(String uuid, long time) throws SQLException {
         update("UPDATE players SET left_team_at = ? WHERE uuid = ?", time, uuid);
     }
 
     // Cooldown, set when a player creates a team
+    @Override
     public void setCreatedTeamAt(String uuid, long time) throws SQLException {
         update("UPDATE players SET created_team_at = ? WHERE uuid = ?", time, uuid);
     }
@@ -273,6 +284,7 @@ public class DatabaseStorage { // Already sorry for the heavily commented code, 
     // Teams
     // ------------------------------------------------------------------
 
+    @Override
     public Optional<Team> getPlayerTeam(String playerUuid) throws SQLException {
         String sql = "SELECT " + TEAM_COLUMNS + """
          FROM team_members m
@@ -283,15 +295,18 @@ public class DatabaseStorage { // Already sorry for the heavily commented code, 
         return queryTeam(sql, playerUuid);
     }
 
+    @Override
     public Optional<Team> getTeamById(int teamId) throws SQLException {
         return queryTeam("SELECT " + TEAM_COLUMNS + " FROM teams t WHERE t.id = ?", teamId);
     }
 
     // Name lookup is case-insensitive with MySQL's default collation
+    @Override
     public Optional<Team> getTeamByName(String name) throws SQLException {
         return queryTeam("SELECT " + TEAM_COLUMNS + " FROM teams t WHERE t.name = ?", name);
     }
 
+    @Override
     public List<Team> getAllTeams() throws SQLException {
         List<Team> teams = new ArrayList<>();
 
@@ -305,6 +320,7 @@ public class DatabaseStorage { // Already sorry for the heavily commented code, 
         return teams;
     }
 
+    @Override
     public boolean teamNameExists(String name) throws SQLException {
         try (PreparedStatement ps = connection.prepareStatement("SELECT 1 FROM teams WHERE name = ?")) {
             ps.setString(1, name);
@@ -317,6 +333,7 @@ public class DatabaseStorage { // Already sorry for the heavily commented code, 
 
     // Creates the team, its default roles and the owner's membership in one transaction
     // Returns empty if the name is taken (or the owner is missing from the players table)
+    @Override
     public Optional<Team> createTeam(String name, String ownerUuid) throws SQLException {
         long now = System.currentTimeMillis();
 
@@ -356,6 +373,7 @@ public class DatabaseStorage { // Already sorry for the heavily commented code, 
     }
 
     // Persists the editable fields of a team (tag, color, description, open, friendly fire)
+    @Override
     public void updateTeam(Team team) throws SQLException {
         update("""
         UPDATE teams
@@ -365,11 +383,13 @@ public class DatabaseStorage { // Already sorry for the heavily commented code, 
                 team.isOpen(), team.isFriendlyFire(), team.getId());
     }
 
+    @Override
     public void transferOwnership(int teamId, String newOwnerUuid) throws SQLException {
         update("UPDATE teams SET owner_uuid = ? WHERE id = ?", newOwnerUuid, teamId);
     }
 
     // Members are removed first, so the role foreign key can never block the cascade
+    @Override
     public void deleteTeam(int teamId) throws SQLException {
         inTransaction(() -> {
             update("DELETE FROM team_members WHERE team_id = ?", teamId);
@@ -382,6 +402,7 @@ public class DatabaseStorage { // Already sorry for the heavily commented code, 
     // Members
     // ------------------------------------------------------------------
 
+    @Override
     public List<TeamMember> getMembers(int teamId) throws SQLException {
         String sql = """
         SELECT m.player_uuid, p.last_name, m.team_id, m.role_id, m.title, m.joined_at
@@ -413,6 +434,7 @@ public class DatabaseStorage { // Already sorry for the heavily commented code, 
         return members;
     }
 
+    @Override
     public int getMemberCount(int teamId) throws SQLException {
         try (PreparedStatement ps = connection.prepareStatement("SELECT COUNT(*) FROM team_members WHERE team_id = ?")) {
             ps.setInt(1, teamId);
@@ -424,19 +446,23 @@ public class DatabaseStorage { // Already sorry for the heavily commented code, 
         }
     }
 
+    @Override
     public void addMember(int teamId, String playerUuid, int roleId) throws SQLException {
         update("INSERT INTO team_members (player_uuid, team_id, role_id, joined_at) VALUES (?, ?, ?, ?)",
                 playerUuid, teamId, roleId, System.currentTimeMillis());
     }
 
+    @Override
     public void removeMember(String playerUuid) throws SQLException {
         update("DELETE FROM team_members WHERE player_uuid = ?", playerUuid);
     }
 
+    @Override
     public void setMemberRole(String playerUuid, int roleId) throws SQLException {
         update("UPDATE team_members SET role_id = ? WHERE player_uuid = ?", roleId, playerUuid);
     }
 
+    @Override
     public void setMemberTitle(String playerUuid, String title) throws SQLException {
         update("UPDATE team_members SET title = ? WHERE player_uuid = ?", title, playerUuid);
     }
@@ -446,11 +472,13 @@ public class DatabaseStorage { // Already sorry for the heavily commented code, 
     // ------------------------------------------------------------------
 
     // The role of a player, with its permissions - use this on join to fill your cache
+    @Override
     public Optional<Role> getPlayerRole(String playerUuid) throws SQLException {
         OptionalInt roleId = getPlayerRoleId(playerUuid);
         return roleId.isPresent() ? getPlayerTeamRole(roleId.getAsInt()) : Optional.empty();
     }
 
+    @Override
     public Optional<Role> getPlayerTeamRole(int roleId) throws SQLException {
         try (PreparedStatement ps = connection.prepareStatement(
                 "SELECT id, team_id, name, priority FROM team_roles WHERE id = ?")) {
@@ -462,6 +490,7 @@ public class DatabaseStorage { // Already sorry for the heavily commented code, 
         }
     }
 
+    @Override
     public List<Role> getRoles(int teamId) throws SQLException {
         List<Role> roles = new ArrayList<>();
 
@@ -479,6 +508,7 @@ public class DatabaseStorage { // Already sorry for the heavily commented code, 
         return roles;
     }
 
+    @Override
     public Optional<Role> getRoleByName(int teamId, String name) throws SQLException {
         try (PreparedStatement ps = connection.prepareStatement(
                 "SELECT id, team_id, name, priority FROM team_roles WHERE team_id = ? AND name = ?")) {
@@ -492,6 +522,7 @@ public class DatabaseStorage { // Already sorry for the heavily commented code, 
     }
 
     // The role new members get: the one with the lowest priority
+    @Override
     public Optional<Role> getDefaultRole(int teamId) throws SQLException {
         try (PreparedStatement ps = connection.prepareStatement(
                 "SELECT id, team_id, name, priority FROM team_roles WHERE team_id = ? ORDER BY priority ASC LIMIT 1")) {
@@ -503,18 +534,21 @@ public class DatabaseStorage { // Already sorry for the heavily commented code, 
         }
     }
 
+    @Override
     public Role createRole(int teamId, String name, int priority) throws SQLException {
         int roleId = insertRole(teamId, name, priority, Set.of());
         return new Role(roleId, teamId, name, priority);
     }
 
     // Only persists name and priority, permissions go through addPermission / removePermission
+    @Override
     public void updateRole(Role role) throws SQLException {
         update("UPDATE team_roles SET name = ?, priority = ? WHERE id = ?",
                 role.getName(), role.getPriority(), role.getId());
     }
 
     // Members of the deleted role are moved to the fallback role first
+    @Override
     public void deleteRole(int roleId, int fallbackRoleId) throws SQLException {
         inTransaction(() -> {
             update("UPDATE team_members SET role_id = ? WHERE role_id = ?", fallbackRoleId, roleId);
@@ -523,10 +557,12 @@ public class DatabaseStorage { // Already sorry for the heavily commented code, 
         });
     }
 
+    @Override
     public void addPermission(int roleId, String permission) throws SQLException {
         update("INSERT IGNORE INTO role_permissions (role_id, permission) VALUES (?, ?)", roleId, permission);
     }
 
+    @Override
     public void removePermission(int roleId, String permission) throws SQLException {
         update("DELETE FROM role_permissions WHERE role_id = ? AND permission = ?", roleId, permission);
     }
@@ -536,6 +572,7 @@ public class DatabaseStorage { // Already sorry for the heavily commented code, 
     // ------------------------------------------------------------------
 
     // Inviting someone again just refreshes the existing invite
+    @Override
     public void createInvite(int teamId, String playerUuid, String inviterUuid, long expiresAt) throws SQLException {
         long now = System.currentTimeMillis();
         update("""
@@ -546,6 +583,7 @@ public class DatabaseStorage { // Already sorry for the heavily commented code, 
     }
 
     // Only returns invites that have not expired yet
+    @Override
     public Optional<Invite> getInvite(int teamId, String playerUuid) throws SQLException {
         String sql = """
         SELECT team_id, player_uuid, inviter_uuid, created_at, expires_at
@@ -565,6 +603,7 @@ public class DatabaseStorage { // Already sorry for the heavily commented code, 
     }
 
     // All pending invites of a player
+    @Override
     public List<Invite> getInvites(String playerUuid) throws SQLException {
         String sql = """
         SELECT team_id, player_uuid, inviter_uuid, created_at, expires_at
@@ -588,11 +627,13 @@ public class DatabaseStorage { // Already sorry for the heavily commented code, 
         return invites;
     }
 
+    @Override
     public void deleteInvite(int teamId, String playerUuid) throws SQLException {
         update("DELETE FROM team_invites WHERE team_id = ? AND player_uuid = ?", teamId, playerUuid);
     }
 
     // Run this on a repeating async task
+    @Override
     public void deleteExpiredInvites() throws SQLException {
         update("DELETE FROM team_invites WHERE expires_at <= ?", System.currentTimeMillis());
     }
@@ -601,6 +642,7 @@ public class DatabaseStorage { // Already sorry for the heavily commented code, 
     // Bans
     // ------------------------------------------------------------------
 
+    @Override
     public void banPlayer(int teamId, String playerUuid, String bannedBy, String reason) throws SQLException {
         update("""
         INSERT INTO team_bans (team_id, player_uuid, banned_by, reason, created_at)
@@ -610,10 +652,12 @@ public class DatabaseStorage { // Already sorry for the heavily commented code, 
                 bannedBy, reason, System.currentTimeMillis());
     }
 
+    @Override
     public void unbanPlayer(int teamId, String playerUuid) throws SQLException {
         update("DELETE FROM team_bans WHERE team_id = ? AND player_uuid = ?", teamId, playerUuid);
     }
 
+    @Override
     public boolean isBanned(int teamId, String playerUuid) throws SQLException {
         try (PreparedStatement ps = connection.prepareStatement(
                 "SELECT 1 FROM team_bans WHERE team_id = ? AND player_uuid = ?")) {
@@ -631,6 +675,7 @@ public class DatabaseStorage { // Already sorry for the heavily commented code, 
     // ------------------------------------------------------------------
 
     // teamId, teamName, actor, target and details may all be null
+    @Override
     public void log(Integer teamId, String teamName, String actorUuid, String targetUuid,
                     String action, String details) throws SQLException {
         update("""

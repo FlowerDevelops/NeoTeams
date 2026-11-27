@@ -2,7 +2,7 @@ package nl.flowerdev.neoteams;
 
 import nl.flowerdev.neoteams.handler.LangHandler;
 import nl.flowerdev.neoteams.hook.PapiHook;
-import nl.flowerdev.neoteams.storage.DatabaseStorage;
+import nl.flowerdev.neoteams.storage.mysql.MySQLStorage;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -12,7 +12,7 @@ import java.util.logging.Logger;
 public final class NeoTeams extends JavaPlugin {
     public LangHandler langHandler = new LangHandler(this);
     public Logger logger = getLogger();
-    public DatabaseStorage databaseStorage = new DatabaseStorage(this);
+    public MySQLStorage mySQLStorage = new MySQLStorage(this);
     public PapiHook papiHook = new PapiHook(this);
 
     @Override
@@ -24,7 +24,7 @@ public final class NeoTeams extends JavaPlugin {
         papiHook.init();
 
        try {
-            databaseStorage.init();
+            mySQLStorage.init();
         } catch (SQLException e) {
             logger.severe(langHandler.translate("messages.errors.storage.mysql.sqlexception_setup"));
             Bukkit.getPluginManager().disablePlugin(this);

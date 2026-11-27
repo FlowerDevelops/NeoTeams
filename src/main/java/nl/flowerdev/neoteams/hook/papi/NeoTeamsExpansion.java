@@ -2,7 +2,7 @@ package nl.flowerdev.neoteams.hook.papi;
 
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import nl.flowerdev.neoteams.NeoTeams;
-import nl.flowerdev.neoteams.storage.DatabaseStorage;
+import nl.flowerdev.neoteams.storage.mysql.MySQLStorage;
 import nl.flowerdev.neoteams.teams.Team;
 import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.NotNull;
@@ -10,12 +10,12 @@ import org.jetbrains.annotations.NotNull;
 import java.sql.SQLException;
 
 public class NeoTeamsExpansion extends PlaceholderExpansion {
-    DatabaseStorage databaseStorage;
+    MySQLStorage mySQLStorage;
     NeoTeams neoTeams;
 
     public NeoTeamsExpansion(NeoTeams neoTeams) {
         this.neoTeams = neoTeams;
-        databaseStorage = neoTeams.databaseStorage;
+        mySQLStorage = neoTeams.mySQLStorage;
     }
 
     @Override
@@ -42,7 +42,7 @@ public class NeoTeamsExpansion extends PlaceholderExpansion {
         switch (params) {
             case "team":
                 try {
-                    return databaseStorage.getPlayerTeam(player.getUniqueId().toString())
+                    return mySQLStorage.getPlayerTeam(player.getUniqueId().toString())
                             .map(Team::getName)
                             .orElse(neoTeams.langHandler.translate("messages.errors.storage.general.no_team_found"));
                 } catch (SQLException e) {
