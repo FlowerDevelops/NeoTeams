@@ -41,8 +41,7 @@ public class NeoTeamsExpansion extends PlaceholderExpansion {
                 Team playerTeam;
 
                 try {
-                    playerTeam = databaseStorage.getPlayerTeam(player.getUniqueId().toString());
-                } catch (SQLException e) {
+                    playerTeam = databaseStorage.getPlayerTeam(player.getUniqueId().toString()).orElse(null);                } catch (SQLException e) {
                     neoTeams.logger.warning(neoTeams.langHandler.translate("messages.errors.storage.mysql.sqlexception_general"));
                     return "Error";
                 }
